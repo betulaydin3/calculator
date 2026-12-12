@@ -1,6 +1,7 @@
 let numberA = 0;
 let operator = "";
 let numberB = 0;
+let showingResult = false;
 
 
 function add(a, b) {
@@ -46,6 +47,7 @@ const clearButton = document.querySelector("#clear");
 let currentInput = "";
 
 function resetCalculator() {
+    showingResult = false;
     operator = "";
     numberA = 0;
     numberB = 0;
@@ -60,7 +62,10 @@ clearButton.addEventListener("click", () => {
 
 
 digitButtons.forEach(button => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", () => { 
+        if (showingResult) {
+            resetCalculator();
+        }
         currentInput = currentInput + button.textContent;
         display.textContent = currentInput;
     });
@@ -68,6 +73,10 @@ digitButtons.forEach(button => {
 
 operatorButtons.forEach(button => {
     button.addEventListener("click", () => {
+        if (currentInput === "") {
+            operator = button.textContent;
+            return
+        }
         numberA = Number(currentInput);
         operator = button.textContent;
         currentInput = "";
@@ -75,7 +84,7 @@ operatorButtons.forEach(button => {
 });
 equalButton.addEventListener("click", () => {
     if (operator === "" || currentInput === "") {
-        resetCalculator();
+        return;
     } else {
         numberB = Number(currentInput);
         if (operator === "/" && numberB === 0) {
@@ -83,7 +92,10 @@ equalButton.addEventListener("click", () => {
             display.textContent = "You can't divide with 0, please try with another number.";
             return;
         }
-        display.textContent = operate(operator, numberA, numberB);
-        currentInput = ""
+        let result = operate(operator, numberA, numberB);
+        result = Math.round(result * 1000) / 1000;
+        display.textContent = result;
+        showingResult = true;
+        currentInput = "";
     }
 });
