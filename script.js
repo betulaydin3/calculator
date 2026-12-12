@@ -27,13 +27,63 @@ function divide(a, b) {
 }
 
 function operate(operator, numberA, numberB) {
-    if (operator === "+" ) {
-       return add(numberA, numberB);
-    } else if (operator === "-" ) {
-       return subtract(numberA, numberB);
-    } else if (operator === "*" ) {
-       return multiply(numberA, numberB);
-    } else if (operator === "/" ) {
-       return divide(numberA, numberB);
+    if (operator === "+") {
+        return add(numberA, numberB);
+    } else if (operator === "-") {
+        return subtract(numberA, numberB);
+    } else if (operator === "*") {
+        return multiply(numberA, numberB);
+    } else if (operator === "/") {
+        return divide(numberA, numberB);
     }
 }
+
+const display = document.querySelector("#display");
+const digitButtons = document.querySelectorAll(".digit");
+const operatorButtons = document.querySelectorAll(".operator");
+const equalButton = document.querySelector("#equals");
+const clearButton = document.querySelector("#clear");
+let currentInput = "";
+
+function resetCalculator() {
+    operator = "";
+    numberA = 0;
+    numberB = 0;
+    currentInput = "";
+    display.textContent = 0;
+};
+
+
+clearButton.addEventListener("click", () => {
+    resetCalculator();
+});
+
+
+digitButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        currentInput = currentInput + button.textContent;
+        display.textContent = currentInput;
+    });
+});
+
+operatorButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        numberA = Number(currentInput);
+        operator = button.textContent;
+        currentInput = "";
+    });
+});
+equalButton.addEventListener("click", () => {
+    if (operator === "" || currentInput === "") {
+        resetCalculator();
+    } else {
+        numberB = Number(currentInput);
+        if (operator === "/" && numberB === 0) {
+            resetCalculator()
+            display.textContent = "You can't divide with 0, please try with another number.";
+            return;
+        }
+        display.textContent = operate(operator, numberA, numberB);
+        currentInput = ""
+    }
+});
