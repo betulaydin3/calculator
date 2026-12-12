@@ -62,7 +62,7 @@ clearButton.addEventListener("click", () => {
 
 
 digitButtons.forEach(button => {
-    button.addEventListener("click", () => { 
+    button.addEventListener("click", () => {
         if (showingResult) {
             resetCalculator();
         }
@@ -75,9 +75,18 @@ operatorButtons.forEach(button => {
     button.addEventListener("click", () => {
         if (currentInput === "") {
             operator = button.textContent;
+            showingResult = false
             return
         }
-        numberA = Number(currentInput);
+        if (operator) {
+            numberB = Number(currentInput);
+            let result = operate(operator, numberA, numberB);
+            result = Math.round(result * 1000) / 1000;
+            display.textContent = result;
+            numberA = result;
+        } else {
+            numberA = Number(currentInput);
+        }
         operator = button.textContent;
         currentInput = "";
     });
@@ -85,17 +94,20 @@ operatorButtons.forEach(button => {
 equalButton.addEventListener("click", () => {
     if (operator === "" || currentInput === "") {
         return;
-    } else {
+    }
+    if (operator) {
         numberB = Number(currentInput);
-        if (operator === "/" && numberB === 0) {
-            resetCalculator()
-            display.textContent = "You can't divide with 0, please try with another number.";
-            return;
-        }
         let result = operate(operator, numberA, numberB);
         result = Math.round(result * 1000) / 1000;
         display.textContent = result;
-        showingResult = true;
-        currentInput = "";
+        numberA = result;
     }
-});
+    showingResult = true;
+    currentInput = "";
+    if (operator === "/" && numberB === 0) {
+        resetCalculator()
+        display.textContent = "You can't divide with 0, please try with another number.";
+        return;
+    }
+}
+);
